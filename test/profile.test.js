@@ -157,3 +157,20 @@ test('el perfil Altium está protegido', async () => {
   assert.ok(validateProfile(renamed).length > 0);
   assert.deepEqual(validateProfile(fromFirmwareJson(altium)), []);
 });
+
+test('nombres descriptivos: se exportan pero no se envían al keypad', () => {
+  const p = emptyProfile(0, 'X');
+  p.keys[0] = { combo: [128, 99], label: 'Copiar', color: [0, 0, 0] };
+  p.encoders[1].labels.clockwise = 'Zoom +';
+  const exported = toFirmwareJson(p);
+  assert.equal(exported.key[0].label, 'Copiar');
+  assert.equal(exported.encoder[1].clockwise_label, 'Zoom +');
+  assert.ok(!('label' in exported.key[1]), 'sin nombre no se añade el campo');
+  const back = fromFirmwareJson(exported);
+  assert.equal(back.keys[0].label, 'Copiar');
+  assert.equal(back.encoders[1].labels.clockwise, 'Zoom +');
+  const sent = serializeForDevice(p);
+  assert.ok(!sent.includes('Copiar') && !sent.includes('label'));
+  p.keys[0].label = 'x'.repeat(25);
+  assert.equal(validateProfile(p).length, 1);
+});

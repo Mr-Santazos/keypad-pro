@@ -193,3 +193,8 @@ h3 { font-size: 13px; margin: 0 0 8px; text-transform: uppercase; letter-spacing
   background: rgba(255, 210, 122, .08); border: 1px solid rgba(255, 210, 122, .35); color: #ffd27a;
 }
 input[readonly] { opacity: .75; cursor: not-allowed; }
+.key-face { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 0 6px; text-align: center; }
+.key-name { font-size: calc(var(--u) * .15); font-weight: 700; line-height: 1.1; overflow-wrap: anywhere; }
+.key-combo { font-size: calc(var(--u) * .11); color: #b9bcc2; line-height: 1.1; overflow-wrap: anywhere; }
+.label-field { margin-bottom: 10px; }
+.label-field input { width: 100%; }

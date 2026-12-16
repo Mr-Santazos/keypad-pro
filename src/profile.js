@@ -8,6 +8,8 @@ export const NUM_KEYS = 12;
 export const NUM_ENCODERS = 2;
 export const MAX_COMBO = 4;
 export const NAME_MAX = 19; // char name[20] en el firmware, incluido el '\0'
+export const LABEL_MAX = 24; // nombre descriptivo de una tecla o acción (solo lo usa la web)
+const emptyLabels = () => ({ press: '', clockwise: '', counterclockwise: '' });
 export const PROFILE_SLOTS = [
   { number: 0, label: 'Perfil 1' },
   { number: 1, label: 'Perfil 2' },
@@ -45,38 +47,46 @@ export function emptyProfile(number = 0, name = 'Nuevo') {
   return {
     number,
     name,
-    keys: Array.from({ length: NUM_KEYS }, () => ({ combo: [], color: black() })),
+    keys: Array.from({ length: NUM_KEYS }, () => ({ combo: [], label: '', color: black() })),
     encoders: Array.from({ length: NUM_ENCODERS }, () => ({
       press: [],
       clockwise: [],
       counterclockwise: [],
+      labels: emptyLabels(),
       colors: [black(), black(), black(), black()],
     })),
   };
 }
 
 const clampByte = (v) => Math.max(0, Math.min(255, Math.round(Number(v) || 0)));
+const text = (v) => (typeof v === 'string' ? v : '');
 const rgb = (c) => [0, 1, 2].map((i) => clampByte(Array.isArray(c) ? c[i] : 0));
 
 /** JSON del firmware (profileN.json) -> modelo de la interfaz. Tolera campos ausentes. */
 export function fromFirmwareJson(json) {
   const p = emptyProfile(Number(json.number) || 0, String(json.name ?? 'Sin nombre'));
   (json.key ?? []).slice(0, NUM_KEYS).forEach((k, i) => {
-    p.keys[i] = { combo: slotsToCombo(k.cmd_enabled, k.cmds), color: rgb(k.color) };
+    p.keys[i] = { combo: slotsToCombo(k.cmd_enabled, k.cmds), label: text(k.label), color: rgb(k.color) };
   });
   (json.encoder ?? []).slice(0, NUM_ENCODERS).forEach((e, i) => {
     p.encoders[i] = {
       press: slotsToCombo(e.switch_cmd_enabled, e.switch_cmds),
       clockwise: slotsToCombo(e.clockwise_cmd_enabled, e.clockwise_cmds),
       counterclockwise: slotsToCombo(e.counterclockwise_cmd_enabled, e.counterclockwise_cmds),
+      labels: { press: text(e.switch_label), clockwise: text(e.clockwise_label), counterclockwise: text(e.counterclockwise_label) },
       colors: [0, 1, 2, 3].map((j) => rgb(e.color?.[j])),
     };
   });
   return p;
 }
 
-/** Modelo de la interfaz -> objeto JSON con la forma exacta que espera el firmware. */
-export function toFirmwareJson(p) {
+/**
+ * Modelo de la interfaz -> objeto JSON con la forma exacta que espera el firmware.
+ * Con labels: true añade los nombres descriptivos (`label`, `*_label`). El firmware los
+ * ignora, así que no se envían al keypad (alargarían el envío), pero sí se guardan en
+ * el navegador y al exportar.
+ */
+export function toFirmwareJson(p, { labels = true } = {}) {
   return {
     number: p.number,
     name: p.name,
@@ -89,6 +99,7 @@ export function toFirmwareJson(p) {
         cmds: s.cmds,
         press_key: false,
         color: rgb(k.color),
+        ...(labels && k.label ? { label: k.label } : {}),
       };
     }),
     encoder: p.encoders.map((e, i) => {
@@ -107,6 +118,9 @@ export function toFirmwareJson(p) {
         counterclockwise_cmd_enabled: ccw.enabled,
         counterclockwise_cmds: ccw.cmds,
         color: e.colors.map(rgb),
+        ...(labels && e.labels.press ? { switch_label: e.labels.press } : {}),
+        ...(labels && e.labels.clockwise ? { clockwise_label: e.labels.clockwise } : {}),
+        ...(labels && e.labels.counterclockwise ? { counterclockwise_label: e.labels.counterclockwise } : {}),
       };
     }),
   };
@@ -114,7 +128,7 @@ export function toFirmwareJson(p) {
 
 /** Texto que se envía por el puerto serie: JSON compacto, sin saltos de línea. */
 export function serializeForDevice(p) {
-  return JSON.stringify(toFirmwareJson(p));
+  return JSON.stringify(toFirmwareJson(p, { labels: false }));
 }
 
 /** Devuelve una lista de problemas (vacía si el perfil se puede enviar). */
@@ -131,11 +145,15 @@ export function validateProfile(p) {
     if (combo.length > MAX_COMBO) errors.push(`${where}: máximo ${MAX_COMBO} teclas por combinación.`);
     if (combo.some((c) => !Number.isInteger(c) || c < 1 || c > 255)) errors.push(`${where}: código de tecla no válido.`);
   };
-  p.keys.forEach((k, i) => checkCombo(k.combo, `Tecla ${i + 1}`));
+  const checkLabel = (label, where) => {
+    if (label.length > LABEL_MAX) errors.push(`${where}: el nombre admite como máximo ${LABEL_MAX} caracteres.`);
+  };
+  p.keys.forEach((k, i) => { checkCombo(k.combo, `Tecla ${i + 1}`); checkLabel(k.label, `Tecla ${i + 1}`); });
   p.encoders.forEach((e, i) => {
     checkCombo(e.press, `Encoder ${i + 1} (pulsar)`);
     checkCombo(e.clockwise, `Encoder ${i + 1} (girar derecha)`);
     checkCombo(e.counterclockwise, `Encoder ${i + 1} (girar izquierda)`);
+    for (const v of Object.values(e.labels)) checkLabel(v, `Encoder ${i + 1}`);
   });
   return errors;
 }

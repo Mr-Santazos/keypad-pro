@@ -53,6 +53,14 @@ El índice de `key[]` sigue este orden (fila a fila, de izquierda a derecha).
 - Los encoders solo envían sus combinaciones cuando el keypad está en la pantalla
   de reposo; dentro del menú sirven para navegar.
 
+## Nombres descriptivos (solo en la web)
+
+La web añade campos opcionales con un nombre para cada acción, p. ej. "Copiar":
+`label` en cada tecla y `switch_label`, `clockwise_label`, `counterclockwise_label`
+en cada encoder (máx. 24 caracteres). El firmware no los lee. Se guardan en el
+navegador y en los JSON exportados, pero **no se envían al keypad** para no alargar
+el envío ni ocupar más memoria del `StaticJsonDocument`.
+
 ## Códigos de tecla (`cmds`)
 
 Cada valor es el byte que recibe `Keyboard.press()` de Arduino:

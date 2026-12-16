@@ -3,7 +3,7 @@ import {
 } from './keycodes.js';
 import {
   PROFILE_SLOTS, MAX_COMBO, NAME_MAX, MOUSE_PROFILE, MOUSE_KEY_LABELS,
-  emptyProfile, fromFirmwareJson, toFirmwareJson, validateProfile, isProtected,
+  LABEL_MAX, emptyProfile, fromFirmwareJson, toFirmwareJson, validateProfile, isProtected,
 } from './profile.js';
 import { loadState, saveState, defaultProfile } from './store.js';
 import { initSerialPanel } from './serial-panel.js';
@@ -101,6 +101,17 @@ function keyFace(i) {
   return k.combo.length ? comboLabel(k.combo, state.layout) : '';
 }
 
+/** Nombre descriptivo (si lo hay) + combinación, como en la tecla real. */
+function keyContent(i) {
+  const k = profile().keys[i];
+  const combo = keyFace(i);
+  if (isMouse() || !k.label) return [el('span', { class: 'key-label' }, combo)];
+  return [
+    el('span', { class: 'key-name' }, k.label),
+    el('span', { class: 'key-combo' }, combo || 'Sin asignar'),
+  ];
+}
+
 function renderDevice() {
   const p = profile();
   const device = $('#device');
@@ -116,15 +127,16 @@ function renderDevice() {
     el('button', {
       class: 'key' + (isSel('key', i) ? ' selected' : '') + (k.combo.length || isMouse() ? '' : ' empty'),
       style: `--led:${glow(k.color)}`,
-      'aria-label': `Tecla ${i + 1}: ${keyFace(i) || 'sin asignar'}`,
+      'aria-label': `Tecla ${i + 1}: ${[!isMouse() && k.label, keyFace(i) || 'sin asignar'].filter(Boolean).join(', ')}`,
+      title: keyFace(i) || '',
       onclick: select('key', i),
     },
     el('span', { class: 'key-num' }, String(i + 1)),
-    el('span', { class: 'key-label' }, keyFace(i))));
+    el('span', { class: 'key-face' }, keyContent(i))));
 
   const encoder = (i) => {
     const e = p.encoders[i];
-    const lbl = (combo) => (isMouse() ? '—' : combo.length ? comboLabel(combo, state.layout) : '—');
+    const lbl = (combo, name) => (isMouse() ? '—' : name || (combo.length ? comboLabel(combo, state.layout) : '—'));
     const ring = e.colors.map((c, j) => el('span', { class: `enc-led enc-led-${j}`, style: `--led:${glow(c)}` }));
     return el('button', {
       class: `encoder enc-${i}` + (isSel('encoder', i) ? ' selected' : ''),
@@ -133,9 +145,9 @@ function renderDevice() {
     },
     ...ring,
     el('span', { class: 'knob' },
-      el('span', { class: 'enc-line' }, el('b', {}, '↺ '), lbl(e.counterclockwise)),
-      el('span', { class: 'enc-line' }, el('b', {}, '↻ '), lbl(e.clockwise)),
-      el('span', { class: 'enc-line' }, el('b', {}, '⏺ '), i === 0 ? 'Menú' : lbl(e.press))));
+      el('span', { class: 'enc-line' }, el('b', {}, '↺ '), lbl(e.counterclockwise, e.labels.counterclockwise)),
+      el('span', { class: 'enc-line' }, el('b', {}, '↻ '), lbl(e.clockwise, e.labels.clockwise)),
+      el('span', { class: 'enc-line' }, el('b', {}, '⏺ '), i === 0 ? 'Menú' : lbl(e.press, e.labels.press))));
   };
 
   device.replaceChildren(
@@ -229,6 +241,18 @@ function startRecording(button, onChange) {
   stopRecording = cleanup;
 }
 
+function labelField(value, combo, onInput) {
+  const input = el('input', {
+    type: 'text', value, maxlength: LABEL_MAX, autocomplete: 'off',
+    placeholder: mediaPresetName(combo) ?? 'p. ej. Copiar',
+  });
+  input.oninput = () => {
+    onInput(input.value);
+    commit({ editor: false });
+  };
+  return el('label', { class: 'field label-field' }, el('span', {}, 'Nombre (opcional)'), input);
+}
+
 function colorField(label, rgb, onChange) {
   const input = el('input', { type: 'color', value: toHex(rgb) });
   input.oninput = () => onChange(fromHex(input.value));
@@ -250,6 +274,7 @@ function renderEditor() {
           el('p', { class: 'muted' }, 'En el perfil Ratón las teclas tienen funciones fijas del firmware. Solo se puede cambiar el color.'))
         : section('Combinación',
           el('p', { class: 'muted' }, 'Hasta 4 teclas que se pulsan a la vez. Algunos atajos (Ctrl+W, Win…) los captura el sistema: añádelos con el selector.'),
+          labelField(k.label, k.combo, (v) => { k.label = v; }),
           comboEditor({ combo: k.combo, onChange: (c) => { k.combo = c; commit(); } })),
       section('Color del LED',
         colorField('Color', k.color, (c) => { k.color = c; commit({ editor: false }); })),
@@ -261,7 +286,7 @@ function renderEditor() {
               p.keys.map((_, j) => (j === i ? null : el('option', { value: j }, `Tecla ${j + 1}`))));
             copy.onchange = () => {
               if (copy.value === '') return;
-              p.keys[Number(copy.value)] = { combo: [...k.combo], color: [...k.color] };
+              p.keys[Number(copy.value)] = { combo: [...k.combo], label: k.label, color: [...k.color] };
               commit();
             };
             return copy;
@@ -282,9 +307,15 @@ function renderEditor() {
     ...(isMouse()
       ? [el('p', { class: 'muted' }, 'En modo ratón los encoders no envían combinaciones (el derecho ajusta la velocidad). Solo se usan los colores.')]
       : [
-        section('Girar a la izquierda ↺', comboEditor({ combo: e.counterclockwise, onChange: set('counterclockwise') })),
-        section('Girar a la derecha ↻', comboEditor({ combo: e.clockwise, onChange: set('clockwise') })),
-        section('Pulsar ⏺', comboEditor({
+        section('Girar a la izquierda ↺',
+          labelField(e.labels.counterclockwise, e.counterclockwise, (v) => { e.labels.counterclockwise = v; }),
+          comboEditor({ combo: e.counterclockwise, onChange: set('counterclockwise') })),
+        section('Girar a la derecha ↻',
+          labelField(e.labels.clockwise, e.clockwise, (v) => { e.labels.clockwise = v; }),
+          comboEditor({ combo: e.clockwise, onChange: set('clockwise') })),
+        section('Pulsar ⏺',
+          i === 0 ? null : labelField(e.labels.press, e.press, (v) => { e.labels.press = v; }),
+          comboEditor({
           combo: e.press,
           onChange: set('press'),
           disabled: i === 0,
