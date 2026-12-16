@@ -1,7 +1,7 @@
 // Service worker: permite instalar la web y abrirla sin conexión.
 // Primero intenta la red (para recibir siempre la última versión) y, si no hay,
 // usa la copia guardada.
-const CACHE = 'keypad-pro-v5';
+const CACHE = 'keypad-pro-v6';
 const SHELL = [
   './', './index.html', './manifest.webmanifest',
   './src/styles.css', './src/app.js', './src/keycodes.js', './src/profile.js', './src/store.js',
