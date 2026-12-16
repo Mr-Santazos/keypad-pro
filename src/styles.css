@@ -180,6 +180,7 @@ h3 { font-size: 13px; margin: 0 0 8px; text-transform: uppercase; letter-spacing
 .chip-x { border: none; background: none; color: var(--muted); cursor: pointer; font-size: 16px; padding: 0 4px; }
 .chip-x:hover { color: var(--err); }
 .badge { font-size: 12px; color: #ffd27a; }
+.media-note { font-size: 12px; color: #ffd27a; max-width: 340px; line-height: 1.35; }
 .combo-editor select { max-width: 100%; }
 .row.wrap .field.color { align-items: center; }
 

@@ -1,5 +1,5 @@
 import {
-  keyGroups, comboLabel, LAYOUTS, MEDIA_GROUPS, codeFromKeyboardEvent, labelFor, mediaPresetName, mediaInfo,
+  keyGroups, comboLabel, LAYOUTS, MEDIA_GROUPS, codeFromKeyboardEvent, labelFor, mediaPresetName, mediaInfo, isMediaCode, mediaKey,
 } from './keycodes.js';
 import {
   PROFILE_SLOTS, MAX_COMBO, NAME_MAX, MOUSE_PROFILE, MOUSE_KEY_LABELS,
@@ -187,6 +187,11 @@ function comboEditor({ combo, onChange, disabled = false, disabledText = '' }) {
           onclick: () => onChange(combo.filter((_, j) => j !== idx)),
         }, '×')))
       : el('span', { class: 'muted' }, 'Sin asignar'));
+  // Aviso de las teclas multimedia que Windows suele ignorar, junto a la tecla asignada.
+  combo.filter(isMediaCode).forEach((code) => {
+    const note = mediaKey(code).note;
+    if (note) chips.append(el('span', { class: 'media-note' }, `* ${note}`));
+  });
   if (media?.legacy) {
     chips.append(el('span', {
       class: 'badge',

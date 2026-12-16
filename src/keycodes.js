@@ -110,7 +110,7 @@ export const isModifier = (code) => MODIFIER_CODES.has(code);
 /** Etiqueta legible para un código. Devuelve null si el código no es conocido. */
 export function labelFor(code, layout = 'es') {
   if (code === NONE) return null;
-  if (isMediaCode(code)) return `♪ ${mediaKey(code).name}`;
+  if (isMediaCode(code)) return `♪ ${mediaKey(code).name}${mediaKey(code).note ? " *" : ""}`;
   for (const g of keyGroups(layout)) {
     const k = g.keys.find((k) => k.code === code);
     if (k) return k.label;
@@ -125,7 +125,9 @@ export function labelFor(code, layout = 'es') {
 // de `cmds` no se usan para teclas normales (son caracteres de control que Keyboard.h
 // ignora), así que el firmware los reserva: consumerUsage() en keypad.h los traduce a
 // la tecla Consumer Control y la envía con Keyboard.consumerPress().
-// `note` avisa de las que Windows suele ignorar.
+// `note` explica por qué Windows suele ignorarla (en el menú se marcan con *).
+const TONE_NOTE = 'Windows no tiene control propio de graves y agudos: solo funciona si el driver de la tarjeta de sonido lo soporta, y casi nunca es así.';
+const BRIGHTNESS_NOTE = 'Solo cambia el brillo de pantallas de portátil, no el de monitores externos.';
 export const MEDIA_GROUPS = [
   { name: 'Reproducción', keys: [
     { code: 14, name: 'Reproducir / Pausa' },
@@ -137,11 +139,11 @@ export const MEDIA_GROUPS = [
     { code: 18, name: 'Silenciar' },
     { code: 19, name: 'Subir volumen' },
     { code: 20, name: 'Bajar volumen' },
-    { code: 6, name: 'Realce de graves', note: true },
-    { code: 7, name: 'Subir graves', note: true },
-    { code: 11, name: 'Bajar graves', note: true },
-    { code: 12, name: 'Subir agudos', note: true },
-    { code: 13, name: 'Bajar agudos', note: true },
+    { code: 6, name: 'Realce de graves', note: TONE_NOTE },
+    { code: 7, name: 'Subir graves', note: TONE_NOTE },
+    { code: 11, name: 'Bajar graves', note: TONE_NOTE },
+    { code: 12, name: 'Subir agudos', note: TONE_NOTE },
+    { code: 13, name: 'Bajar agudos', note: TONE_NOTE },
   ] },
   { name: 'Navegador', keys: [
     { code: 26, name: 'Navegador: Atrás' },
@@ -159,11 +161,11 @@ export const MEDIA_GROUPS = [
     { code: 31, name: 'Abrir reproductor multimedia' },
   ] },
   { name: 'Sistema', keys: [
-    { code: 1, name: 'Subir brillo', note: true },
-    { code: 2, name: 'Bajar brillo', note: true },
+    { code: 1, name: 'Subir brillo', note: BRIGHTNESS_NOTE },
+    { code: 2, name: 'Bajar brillo', note: BRIGHTNESS_NOTE },
     { code: 3, name: 'Suspender' },
     { code: 4, name: 'Botón de encendido' },
-    { code: 5, name: 'Reiniciar', note: true },
+    { code: 5, name: 'Reiniciar', note: 'Windows no tiene ninguna acción asociada a esta tecla; puede no hacer nada.' },
   ] },
 ];
 
@@ -185,7 +187,7 @@ const sameCombo = (a, b) => a.length === b.length && [...a].sort((x, y) => x - y
 
 /** Si el combo es una acción multimedia devuelve { name, legacy }, si no null. */
 export function mediaInfo(combo) {
-  if (combo.length === 1 && isMediaCode(combo[0])) return { name: mediaKey(combo[0]).name, legacy: false };
+  if (combo.length === 1 && isMediaCode(combo[0])) return { name: mediaKey(combo[0]).name, legacy: false, note: mediaKey(combo[0]).note ?? null };
   const old = LEGACY_MEDIA.find((p) => sameCombo(p.combo, combo));
   return old ? { name: old.name, legacy: true } : null;
 }
