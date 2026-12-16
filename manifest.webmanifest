@@ -1,0 +1,16 @@
+{
+  "name": "Keypad Pro · Configurador",
+  "short_name": "Keypad Pro",
+  "description": "Configura los perfiles de macros del Keypad Pro y envíalos por USB.",
+  "lang": "es",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#15141a",
+  "theme_color": "#1f1d26",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

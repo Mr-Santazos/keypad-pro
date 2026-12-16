@@ -27,6 +27,12 @@ necesitan el firmware v2 (códigos 14-25, ver `docs/formato.md`). Ya no hace fal
 el script `Media.ahk`; los atajos antiguos Ctrl+Shift+F1…F12 aparecen marcados
 como «(Media.ahk)».
 
+## Instalar como aplicación
+
+En Chrome o Edge aparece el botón **⤓ Instalar** arriba a la derecha. La app se abre
+en su propia ventana, funciona sin conexión y mantiene el acceso al puerto serie.
+El botón no se muestra si ya está instalada o si el navegador no lo permite.
+
 ## Probar en local
 
 ```sh

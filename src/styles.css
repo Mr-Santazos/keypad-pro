@@ -205,3 +205,5 @@ input[readonly] { opacity: .75; cursor: not-allowed; }
   .editor { position: static; }
   .device { --u: clamp(36px, calc((100vw - 90px) / 7.9), 120px); }
 }
+.btn.install { padding: 5px 10px; font-size: 13px; }
+.btn[hidden] { display: none; }

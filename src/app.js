@@ -8,6 +8,7 @@ import {
 import { loadState, saveState, defaultProfile } from './store.js';
 import { initSerialPanel } from './serial-panel.js';
 import { PCB_SVG } from './pcb.js';
+import { initInstallButton } from './install.js';
 
 const pcb = () => {
   const box = document.createElement('div');
@@ -404,3 +405,4 @@ initSerialPanel($('#serial-panel'), {
   getProfile: profile,
   getAllProfiles: () => PROFILE_SLOTS.map((s) => state.profiles[s.number]),
 });
+initInstallButton($('#btn-install'));
