@@ -3,7 +3,7 @@
 //  - 128..135  modificadores
 //  - 176..218  teclas especiales y F1..F12
 //  - 32..126   caracteres ASCII (Keyboard.h los traduce a la tecla de un teclado US)
-//  - 14..25    acciones multimedia (firmware v2, ver MEDIA_PRESETS)
+//  - 1..7, 11..31  teclas multimedia y de sistema (firmware v2, ver MEDIA_GROUPS)
 //
 // Solo ofrecemos caracteres "sin Shift" (letras minúsculas, dígitos y la puntuación
 // que en un teclado US se escribe sin Shift). Para un símbolo con Shift se combina
@@ -39,13 +39,28 @@ export const SPECIAL = [
   { code: 217, id: 'DOWN', label: '↓' },
   { code: 216, id: 'LEFT', label: '←' },
   { code: 215, id: 'RIGHT', label: '→' },
+  { code: 206, id: 'PRINT_SCREEN', label: 'Imp Pant' },
+  { code: 207, id: 'SCROLL_LOCK', label: 'Bloq Despl' },
+  { code: 208, id: 'PAUSE', label: 'Pausa' },
+  { code: 237, id: 'MENU', label: 'Menú contextual' },
 ];
 
-export const FUNCTION_KEYS = Array.from({ length: 12 }, (_, i) => ({
-  code: 194 + i,
-  id: `F${i + 1}`,
-  label: `F${i + 1}`,
-}));
+export const NUMPAD = [
+  { code: 219, id: 'NUM_LOCK', label: 'Bloq Num' },
+  { code: 220, id: 'KP_SLASH', label: 'Num /' },
+  { code: 221, id: 'KP_ASTERISK', label: 'Num *' },
+  { code: 222, id: 'KP_MINUS', label: 'Num -' },
+  { code: 223, id: 'KP_PLUS', label: 'Num +' },
+  { code: 224, id: 'KP_ENTER', label: 'Num Intro' },
+  ...Array.from({ length: 9 }, (_, i) => ({ code: 225 + i, id: `KP_${i + 1}`, label: `Num ${i + 1}` })),
+  { code: 234, id: 'KP_0', label: 'Num 0' },
+  { code: 235, id: 'KP_DOT', label: 'Num .' },
+];
+
+export const FUNCTION_KEYS = [
+  ...Array.from({ length: 12 }, (_, i) => ({ code: 194 + i, id: `F${i + 1}`, label: `F${i + 1}` })),
+  ...Array.from({ length: 12 }, (_, i) => ({ code: 240 + i, id: `F${i + 13}`, label: `F${i + 13}` })),
+];
 
 // Puntuación sin Shift en un teclado US, y lo que aparece en un PC configurado en español.
 // El teclado físico envía la *posición* de la tecla; el PC decide el carácter.
@@ -85,6 +100,7 @@ export function keyGroups(layout = 'es') {
     { name: 'Símbolos', keys: PUNCTUATION.map((p) => ({ code: p.code, id: `P${p.code}`, label: p[layout] ?? p.us })) },
     { name: 'Especiales', keys: SPECIAL },
     { name: 'Funciones', keys: FUNCTION_KEYS },
+    { name: 'Teclado numérico', keys: NUMPAD },
   ];
 }
 
@@ -94,7 +110,7 @@ export const isModifier = (code) => MODIFIER_CODES.has(code);
 /** Etiqueta legible para un código. Devuelve null si el código no es conocido. */
 export function labelFor(code, layout = 'es') {
   if (code === NONE) return null;
-  if (isMediaCode(code)) return `♪ ${MEDIA_PRESETS[code - 14].name}`;
+  if (isMediaCode(code)) return `♪ ${mediaKey(code).name}`;
   for (const g of keyGroups(layout)) {
     const k = g.keys.find((k) => k.code === code);
     if (k) return k.label;
@@ -105,35 +121,71 @@ export function labelFor(code, layout = 'es') {
   return null;
 }
 
-// Acciones multimedia (firmware v2). Los códigos 14..25 están reservados: el firmware
-// (pressCmd en keypad.h) los envía como teclas multimedia reales (HID Consumer Control),
-// sin necesidad de ningún script en el PC.
-export const MEDIA_PRESETS = [
-  'Reproducir / Pausa',
-  'Detener',
-  'Pista anterior',
-  'Pista siguiente',
-  'Silenciar',
-  'Subir volumen',
-  'Bajar volumen',
-  'Navegador: Inicio',
-  'Navegador: Buscar',
-  'Navegador: Favoritos',
-  'Navegador: Recargar',
-  'Navegador: Detener',
-].map((name, i) => ({ name, code: 14 + i, combo: [14 + i] }));
+// Teclas multimedia y de sistema (firmware v2, HID Consumer Control). Estos códigos
+// de `cmds` no se usan para teclas normales (son caracteres de control que Keyboard.h
+// ignora), así que el firmware los reserva: consumerUsage() en keypad.h los traduce a
+// la tecla Consumer Control y la envía con Keyboard.consumerPress().
+// `note` avisa de las que Windows suele ignorar.
+export const MEDIA_GROUPS = [
+  { name: 'Reproducción', keys: [
+    { code: 14, name: 'Reproducir / Pausa' },
+    { code: 15, name: 'Detener' },
+    { code: 16, name: 'Pista anterior' },
+    { code: 17, name: 'Pista siguiente' },
+  ] },
+  { name: 'Volumen y sonido', keys: [
+    { code: 18, name: 'Silenciar' },
+    { code: 19, name: 'Subir volumen' },
+    { code: 20, name: 'Bajar volumen' },
+    { code: 6, name: 'Realce de graves', note: true },
+    { code: 7, name: 'Subir graves', note: true },
+    { code: 11, name: 'Bajar graves', note: true },
+    { code: 12, name: 'Subir agudos', note: true },
+    { code: 13, name: 'Bajar agudos', note: true },
+  ] },
+  { name: 'Navegador', keys: [
+    { code: 26, name: 'Navegador: Atrás' },
+    { code: 27, name: 'Navegador: Adelante' },
+    { code: 24, name: 'Navegador: Recargar' },
+    { code: 25, name: 'Navegador: Detener' },
+    { code: 21, name: 'Navegador: Inicio' },
+    { code: 22, name: 'Navegador: Buscar' },
+    { code: 23, name: 'Navegador: Favoritos' },
+  ] },
+  { name: 'Abrir aplicación', keys: [
+    { code: 28, name: 'Abrir calculadora' },
+    { code: 29, name: 'Abrir correo' },
+    { code: 30, name: 'Abrir explorador (Este equipo)' },
+    { code: 31, name: 'Abrir reproductor multimedia' },
+  ] },
+  { name: 'Sistema', keys: [
+    { code: 1, name: 'Subir brillo', note: true },
+    { code: 2, name: 'Bajar brillo', note: true },
+    { code: 3, name: 'Suspender' },
+    { code: 4, name: 'Botón de encendido' },
+    { code: 5, name: 'Reiniciar', note: true },
+  ] },
+];
 
-export const isMediaCode = (code) => code >= 14 && code <= 25;
+const MEDIA_BY_CODE = new Map(MEDIA_GROUPS.flatMap((g) => g.keys).map((k) => [k.code, k]));
+
+/** Todas las acciones multimedia, con el combo que guardan en el perfil. */
+export const MEDIA_PRESETS = [...MEDIA_BY_CODE.values()]
+  .sort((a, b) => a.code - b.code)
+  .map((k) => ({ ...k, combo: [k.code] }));
+
+export const isMediaCode = (code) => MEDIA_BY_CODE.has(code);
+export const mediaKey = (code) => MEDIA_BY_CODE.get(code) ?? null;
 
 // Firmware antiguo: Ctrl+Shift+F1..F12, que el script Media.ahk traducía a la acción.
 // Se siguen reconociendo para mostrar bien los perfiles hechos antes.
-const LEGACY_MEDIA = MEDIA_PRESETS.map((p, i) => ({ name: p.name, combo: [128, 129, 194 + i] }));
+const LEGACY_MEDIA = Array.from({ length: 12 }, (_, i) => ({ name: MEDIA_BY_CODE.get(14 + i).name, combo: [128, 129, 194 + i] }));
 
 const sameCombo = (a, b) => a.length === b.length && [...a].sort((x, y) => x - y).join(',') === [...b].sort((x, y) => x - y).join(',');
 
 /** Si el combo es una acción multimedia devuelve { name, legacy }, si no null. */
 export function mediaInfo(combo) {
-  if (combo.length === 1 && isMediaCode(combo[0])) return { name: MEDIA_PRESETS[combo[0] - 14].name, legacy: false };
+  if (combo.length === 1 && isMediaCode(combo[0])) return { name: mediaKey(combo[0]).name, legacy: false };
   const old = LEGACY_MEDIA.find((p) => sameCombo(p.combo, combo));
   return old ? { name: old.name, legacy: true } : null;
 }
@@ -161,7 +213,7 @@ export function comboLabel(combo, layout = 'es') {
 const EVENT_CODE_MAP = {
   ControlLeft: 128, ShiftLeft: 129, AltLeft: 130, MetaLeft: 131,
   ControlRight: 132, ShiftRight: 133, AltRight: 134, MetaRight: 135,
-  Enter: 176, NumpadEnter: 176, Escape: 177, Backspace: 178, Tab: 179, Space: 32,
+  Enter: 176, NumpadEnter: 224, Escape: 177, Backspace: 178, Tab: 179, Space: 32,
   CapsLock: 193, Insert: 209, Delete: 212, Home: 210, End: 213, PageUp: 211, PageDown: 214,
   ArrowUp: 218, ArrowDown: 217, ArrowLeft: 216, ArrowRight: 215,
   Backquote: 96, Minus: 45, Equal: 61, BracketLeft: 91, BracketRight: 93, Backslash: 92,
@@ -170,6 +222,12 @@ const EVENT_CODE_MAP = {
 for (let i = 0; i < 26; i++) EVENT_CODE_MAP[`Key${String.fromCharCode(65 + i)}`] = 97 + i;
 for (let i = 0; i < 10; i++) EVENT_CODE_MAP[`Digit${i}`] = 48 + i;
 for (let i = 1; i <= 12; i++) EVENT_CODE_MAP[`F${i}`] = 193 + i;
+for (let i = 13; i <= 24; i++) EVENT_CODE_MAP[`F${i}`] = 227 + i;
+for (let i = 1; i <= 9; i++) EVENT_CODE_MAP[`Numpad${i}`] = 224 + i;
+Object.assign(EVENT_CODE_MAP, {
+  Numpad0: 234, NumpadDecimal: 235, NumLock: 219, NumpadDivide: 220, NumpadMultiply: 221,
+  NumpadSubtract: 222, NumpadAdd: 223, PrintScreen: 206, ScrollLock: 207, Pause: 208, ContextMenu: 237,
+});
 
 /** Código Arduino para un KeyboardEvent.code, o null si el firmware no puede enviarla. */
 export function codeFromKeyboardEvent(eventCode) {

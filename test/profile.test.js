@@ -9,6 +9,14 @@ import { comboLabel, MEDIA_PRESETS } from '../src/keycodes.js';
 
 const load = (f) => JSON.parse(readFileSync(new URL(`../profiles/${f}`, import.meta.url)));
 
+test('códigos multimedia: únicos y sin pisar teclas normales', () => {
+  const codes = MEDIA_PRESETS.map((p) => p.code);
+  assert.equal(new Set(codes).size, codes.length);
+  // 8 Retroceso, 9 Tab y 10 Intro sí son teclas para Keyboard.h; 32+ son caracteres.
+  for (const c of codes) assert.ok(c >= 1 && c <= 31 && ![8, 9, 10].includes(c), `código ${c}`);
+  assert.equal(codes.length, 28);
+});
+
 test('combo <-> slots', () => {
   assert.deepEqual(comboToSlots([128, 99]), { enabled: [true, true, false, false], cmds: [128, 99, 0, 0] });
   assert.deepEqual(slotsToCombo([true, true, false, false], [128, 99, 0, 0]), [128, 99]);
@@ -21,8 +29,11 @@ test('etiquetas legibles', () => {
   assert.equal(comboLabel([176]), 'Intro');
   assert.equal(comboLabel([59], 'es'), 'ñ');
   assert.equal(comboLabel([59], 'us'), ';');
-  assert.equal(comboLabel(MEDIA_PRESETS[5].combo), 'Subir volumen');
-  assert.deepEqual(MEDIA_PRESETS[5].combo, [19]);
+  assert.equal(comboLabel(MEDIA_PRESETS.find((p) => p.code === 19).combo), 'Subir volumen');
+  assert.equal(comboLabel([28]), 'Abrir calculadora');
+  assert.equal(comboLabel([1]), 'Subir brillo');
+  assert.equal(comboLabel([131, 206]), 'Win + Imp Pant');
+  assert.equal(comboLabel([240]), 'F13');
   assert.equal(comboLabel([14]), 'Reproducir / Pausa');
   assert.equal(comboLabel([25]), 'Navegador: Detener');
   // atajo antiguo Ctrl+Shift+F6 (Media.ahk) se sigue reconociendo

@@ -1,5 +1,5 @@
 import {
-  keyGroups, comboLabel, LAYOUTS, MEDIA_PRESETS, codeFromKeyboardEvent, labelFor, mediaPresetName, mediaInfo,
+  keyGroups, comboLabel, LAYOUTS, MEDIA_GROUPS, codeFromKeyboardEvent, labelFor, mediaPresetName, mediaInfo,
 } from './keycodes.js';
 import {
   PROFILE_SLOTS, MAX_COMBO, NAME_MAX, MOUSE_PROFILE, MOUSE_KEY_LABELS,
@@ -209,11 +209,12 @@ function comboEditor({ combo, onChange, disabled = false, disabledText = '' }) {
     if (code) onChange([...combo, code]);
   };
 
-  const mediaSelect = el('select', {},
+  const mediaSelect = el('select', { title: 'Teclas multimedia y de sistema (necesitan el firmware v2). * = Windows suele ignorarla.' },
     el('option', { value: '' }, '♪ Multimedia…'),
-    MEDIA_PRESETS.map((p, i) => el('option', { value: i }, p.name)));
+    MEDIA_GROUPS.map((g) => el('optgroup', { label: g.name },
+      g.keys.map((k) => el('option', { value: k.code }, k.note ? `${k.name} *` : k.name)))));
   mediaSelect.onchange = () => {
-    if (mediaSelect.value !== '') onChange([...MEDIA_PRESETS[Number(mediaSelect.value)].combo]);
+    if (mediaSelect.value !== '') onChange([Number(mediaSelect.value)]);
   };
 
   const clear = el('button', { class: 'btn', disabled: !combo.length, onclick: () => onChange([]) }, 'Borrar');

@@ -79,20 +79,57 @@ el PC quien decide qué carácter sale según su distribución. Por eso la web:
   etiquetas coincidan con lo que realmente se escribe. Por ejemplo, el código `59`
   (`;` en US) aparece como **ñ** en un PC en español.
 
-### Multimedia
+### Multimedia y teclas de sistema
 
-Desde el firmware v2 los códigos **14 a 25** de `cmds` están reservados para teclas
-multimedia reales (HID Consumer Control). `pressCmd()` en `keypad.h` los envía con
-`Keyboard.consumerPress()` y no hace falta ningún script en el PC:
+Desde el firmware v2 hay códigos de `cmds` reservados para teclas HID Consumer
+Control (multimedia, navegador, aplicaciones y sistema). Son caracteres de control
+que `Keyboard.h` ignora (todos los de 1 a 31 salvo 8 Retroceso, 9 Tab y 10 Intro),
+así que no chocan con ninguna tecla normal. `consumerUsage()` en `keypad.h` los
+traduce y `pressCmd()` los envía con `Keyboard.consumerPress()`; no hace falta
+ningún script en el PC.
 
-| Código | Acción | Código | Acción |
-|---|---|---|---|
-| 14 | Reproducir / Pausa | 20 | Bajar volumen |
-| 15 | Detener | 21 | Navegador: Inicio |
-| 16 | Pista anterior | 22 | Navegador: Buscar |
-| 17 | Pista siguiente | 23 | Navegador: Favoritos |
-| 18 | Silenciar | 24 | Navegador: Recargar |
-| 19 | Subir volumen | 25 | Navegador: Detener |
+| Código | Acción | Constante de la librería |
+|---|---|---|
+| 1 | Subir brillo * | `KEY_BRIGHTNESS_INCREMENT` |
+| 2 | Bajar brillo * | `KEY_BRIGHTNESS_DECREMENT` |
+| 3 | Suspender | `KEY_SLEEP` |
+| 4 | Botón de encendido | `KEY_POWER` |
+| 5 | Reiniciar * | `KEY_RESET` |
+| 6 | Realce de graves * | `KEY_BASS_BOOST` |
+| 7 | Subir graves * | `KEY_BASS_INCREMENT` |
+| 11 | Bajar graves * | `KEY_BASS_DECREMENT` |
+| 12 | Subir agudos * | `KEY_TREBLE_INCREMENT` |
+| 13 | Bajar agudos * | `KEY_TREBLE_DECREMENT` |
+| 14 | Reproducir / Pausa | `KEY_PLAY_PAUSE` |
+| 15 | Detener | `KEY_STOP` |
+| 16 | Pista anterior | `KEY_SCAN_PREVIOUS` |
+| 17 | Pista siguiente | `KEY_SCAN_NEXT` |
+| 18 | Silenciar | `KEY_MUTE` |
+| 19 | Subir volumen | `KEY_VOLUME_INCREMENT` |
+| 20 | Bajar volumen | `KEY_VOLUME_DECREMENT` |
+| 21 | Navegador: Inicio | `KEY_AC_HOME` |
+| 22 | Navegador: Buscar | `KEY_AC_SEARCH` |
+| 23 | Navegador: Favoritos | `KEY_AC_BOOKMARKS` |
+| 24 | Navegador: Recargar | `KEY_AC_REFRESH` |
+| 25 | Navegador: Detener | `KEY_AC_STOP` |
+| 26 | Navegador: Atrás | `KEY_AC_BACK` |
+| 27 | Navegador: Adelante | `KEY_AC_FORWARD` |
+| 28 | Abrir calculadora | `KEY_AL_CALCULATOR` |
+| 29 | Abrir correo | `KEY_AL_EMAIL_READER` |
+| 30 | Abrir explorador (Este equipo) | `KEY_AL_LOCAL_BROWSER` |
+| 31 | Abrir reproductor multimedia | `KEY_AL_CONSUMER_CONTROL_CONFIGURATION` |
+
+\* Windows suele ignorarlas: el brillo solo funciona en pantallas de portátil, y
+graves, agudos y reinicio dependen del equipo.
+
+La librería define algunas constantes más que no se ofrecen porque no son botones:
+`KEY_VOLUME`, `KEY_BASS`, `KEY_TREBLE` (controles con valor), `KEY_AC_PAN` (scroll
+horizontal, necesita una cantidad) y `KEY_WIRELESS_RADIO_*` (solo tienen efecto en
+otra página HID, en equipos con batería).
+
+Además de estas, la web ofrece teclas normales de teclado que ya funcionaban sin
+cambiar el firmware: Imp Pant (206), Bloq Despl (207), Pausa (208), Menú contextual
+(237), teclado numérico (219-235) y F13-F24 (240-251).
 
 Con el firmware antiguo no había teclas multimedia: el script `Media.ahk` convertía
 **Ctrl + Shift + F1…F12** en esas acciones. La web sigue reconociendo esos atajos en
