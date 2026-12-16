@@ -91,14 +91,20 @@ h3 { font-size: 13px; margin: 0 0 8px; text-transform: uppercase; letter-spacing
 .keys { display: contents; }
 
 .oled {
-  grid-column: 1; grid-row: 1 / span 2; align-self: center;
-  aspect-ratio: 2 / 1; margin: 0 6%;
+  grid-column: 1; grid-row: 1 / span 2; align-self: start;
+  aspect-ratio: 2 / 1; margin: calc(var(--u) * .1) 6% 0;
   background: #0b1630; border: 6px solid #1c5fae; border-radius: 6px;
   display: flex; align-items: center; justify-content: center; overflow: hidden;
   font-family: ui-monospace, Consolas, monospace; color: #8fd3ff; font-size: calc(var(--u) * .17);
   text-shadow: 0 0 6px rgba(143, 211, 255, .6);
 }
 .oled span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 6px; }
+.brand {
+  grid-column: 1; grid-row: 2; align-self: end; justify-self: start;
+  height: calc(var(--u) * .78); margin: 0 0 calc(var(--u) * .02) 6%;
+  pointer-events: none; user-select: none;
+  filter: drop-shadow(0 1px 0 rgba(0,0,0,.35));
+}
 .mcu {
   grid-column: 5; grid-row: 1 / span 2; justify-self: center; align-self: stretch;
   width: 62%; min-width: 0; margin: -8% 0 4%; display: flex; align-items: stretch; justify-content: center;

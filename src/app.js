@@ -161,6 +161,7 @@ function renderDevice() {
 
   device.replaceChildren(
     el('div', { class: 'oled' }, el('span', {}, p.name || ' ')),
+    el('img', { class: 'brand', src: 'icons/logo-dss.svg', alt: 'Hormiga by DSS', draggable: 'false' }),
     pcb(),
     el('div', { class: 'keys' }, keys),
     encoder(0),

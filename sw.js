@@ -1,12 +1,12 @@
 // Service worker: permite instalar la web y abrirla sin conexión.
 // Primero intenta la red (para recibir siempre la última versión) y, si no hay,
 // usa la copia guardada.
-const CACHE = 'keypad-pro-v2';
+const CACHE = 'keypad-pro-v3';
 const SHELL = [
   './', './index.html', './manifest.webmanifest',
   './src/styles.css', './src/app.js', './src/keycodes.js', './src/profile.js', './src/store.js',
   './src/defaults.js', './src/serial.js', './src/serial-panel.js', './src/pcb.js', './src/install.js',
-  './favicon.ico', './icons/favicon.svg', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png',
+  './favicon.ico', './icons/favicon.svg', './icons/icon.svg', './icons/logo-dss.svg', './icons/icon-192.png', './icons/icon-512.png',
 ];
 
 self.addEventListener('install', (e) => {
