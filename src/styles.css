@@ -96,7 +96,10 @@ h3 { font-size: 13px; margin: 0 0 8px; text-transform: uppercase; letter-spacing
 
 .oled {
   grid-column: 1; grid-row: 1 / span 2; align-self: start; justify-self: center;
-  width: calc(var(--u) * 1.45); aspect-ratio: 1.6 / 1; margin-top: calc(var(--u) * .1);
+  /* Centrada en vertical entre el borde superior de la carcasa y el logo:
+     logo arriba a 1.72u del borde -> centro a .86u; alto = 1.45u / 1.35; el área empieza a .3u */
+  width: calc(var(--u) * 1.45); aspect-ratio: 1.35 / 1;
+  margin-top: calc(var(--u) * (.86 - 1.45 / 1.35 / 2 - .3));
   translate: var(--side-shift-l) 0;
   background: #0b1630; border: 6px solid #1c5fae; border-radius: 6px;
   display: flex; align-items: center; justify-content: center; overflow: hidden;
