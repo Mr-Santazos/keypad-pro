@@ -78,6 +78,10 @@ h3 { font-size: 13px; margin: 0 0 8px; text-transform: uppercase; letter-spacing
 .device {
   /* 7.9 unidades de ancho en total; 520px = editor + márgenes */
   --u: clamp(56px, calc((min(100vw, 1280px) - 520px) / 7.9), 96px);
+  /* Centra pantalla y encoders en el hueco entre el borde de la carcasa y las teclas:
+     hueco = padding (.25u) + columna (1.9u) + gap (.08u) -> centro a 1.115u, la columna lo tiene a 1.2u */
+  --side-shift-l: calc(var(--u) * -.085);
+  --side-shift-r: calc(var(--u) * .085);
   display: grid;
   grid-template-columns: calc(var(--u) * 1.9) repeat(3, var(--u)) calc(var(--u) * 1.9);
   grid-template-rows: repeat(4, var(--u));
@@ -91,8 +95,9 @@ h3 { font-size: 13px; margin: 0 0 8px; text-transform: uppercase; letter-spacing
 .keys { display: contents; }
 
 .oled {
-  grid-column: 1; grid-row: 1 / span 2; align-self: start;
-  aspect-ratio: 2 / 1; margin: calc(var(--u) * .1) 6% 0;
+  grid-column: 1; grid-row: 1 / span 2; align-self: start; justify-self: center;
+  width: calc(var(--u) * 1.45); aspect-ratio: 1.6 / 1; margin-top: calc(var(--u) * .1);
+  translate: var(--side-shift-l) 0;
   background: #0b1630; border: 6px solid #1c5fae; border-radius: 6px;
   display: flex; align-items: center; justify-content: center; overflow: hidden;
   font-family: ui-monospace, Consolas, monospace; color: #8fd3ff; font-size: calc(var(--u) * .17);
@@ -101,7 +106,7 @@ h3 { font-size: 13px; margin: 0 0 8px; text-transform: uppercase; letter-spacing
 .oled span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 6px; }
 .brand {
   grid-column: 1; grid-row: 2; align-self: end; justify-self: start;
-  height: calc(var(--u) * .78); margin: 0 0 calc(var(--u) * .02) 6%;
+  height: calc(var(--u) * .6); margin: 0 0 calc(var(--u) * .06) calc(var(--u) * -.06);
   pointer-events: none; user-select: none;
   filter: drop-shadow(0 1px 0 rgba(0,0,0,.35));
 }
@@ -140,8 +145,8 @@ h3 { font-size: 13px; margin: 0 0 8px; text-transform: uppercase; letter-spacing
   background: conic-gradient(from 0deg, #111 0 10%, #3a3a3a 15%, #0e0e0e 25%, #333 40%, #0c0c0c 50%, #3a3a3a 65%, #101010 75%, #2e2e2e 90%, #111);
   box-shadow: 0 0 0 4px #9da0a6, 0 6px 16px rgba(0,0,0,.6);
 }
-.enc-0 { grid-column: 1; }
-.enc-1 { grid-column: 5; }
+.enc-0 { grid-column: 1; translate: var(--side-shift-l) 0; }
+.enc-1 { grid-column: 5; translate: var(--side-shift-r) 0; }
 .encoder.selected { outline: 3px solid #fff; outline-offset: 6px; }
 .knob {
   position: absolute; inset: 12%; border-radius: 50%;
