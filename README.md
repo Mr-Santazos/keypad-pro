@@ -22,8 +22,10 @@ del firmware.
 Los perfiles se guardan en el navegador y se pueden exportar o importar como
 `profileN.json` / `mouse.json`, con el mismo formato que la carpeta `data/` del firmware.
 
-Las acciones multimedia (volumen, reproducir…) envían Ctrl+Shift+F1…F12 y
-necesitan el script `Media.ahk` de AutoHotkey en el PC.
+Las acciones multimedia (volumen, reproducir…) son teclas multimedia reales y
+necesitan el firmware v2 (códigos 14-25, ver `docs/formato.md`). Ya no hace falta
+el script `Media.ahk`; los atajos antiguos Ctrl+Shift+F1…F12 aparecen marcados
+como «(Media.ahk)».
 
 ## Probar en local
 

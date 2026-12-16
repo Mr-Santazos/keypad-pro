@@ -81,10 +81,22 @@ el PC quien decide qué carácter sale según su distribución. Por eso la web:
 
 ### Multimedia
 
-El firmware no envía teclas multimedia reales. `Media.ahk` (AutoHotkey en el PC)
-convierte **Ctrl + Shift + F1…F12** en Reproducir/Pausa, Detener, Anterior,
-Siguiente, Silenciar, Subir/Bajar volumen y acciones del navegador. La web ofrece
-esas acciones con su nombre y avisa de que necesitan el script.
+Desde el firmware v2 los códigos **14 a 25** de `cmds` están reservados para teclas
+multimedia reales (HID Consumer Control). `pressCmd()` en `keypad.h` los envía con
+`Keyboard.consumerPress()` y no hace falta ningún script en el PC:
+
+| Código | Acción | Código | Acción |
+|---|---|---|---|
+| 14 | Reproducir / Pausa | 20 | Bajar volumen |
+| 15 | Detener | 21 | Navegador: Inicio |
+| 16 | Pista anterior | 22 | Navegador: Buscar |
+| 17 | Pista siguiente | 23 | Navegador: Favoritos |
+| 18 | Silenciar | 24 | Navegador: Recargar |
+| 19 | Subir volumen | 25 | Navegador: Detener |
+
+Con el firmware antiguo no había teclas multimedia: el script `Media.ahk` convertía
+**Ctrl + Shift + F1…F12** en esas acciones. La web sigue reconociendo esos atajos en
+perfiles viejos y los marca como «(Media.ahk)» para que se puedan cambiar.
 
 ## Envío por puerto serie
 

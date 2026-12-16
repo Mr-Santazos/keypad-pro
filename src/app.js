@@ -1,5 +1,5 @@
 import {
-  keyGroups, comboLabel, LAYOUTS, MEDIA_PRESETS, codeFromKeyboardEvent, labelFor, mediaPresetName,
+  keyGroups, comboLabel, LAYOUTS, MEDIA_PRESETS, codeFromKeyboardEvent, labelFor, mediaPresetName, mediaInfo,
 } from './keycodes.js';
 import {
   PROFILE_SLOTS, MAX_COMBO, NAME_MAX, MOUSE_PROFILE, MOUSE_KEY_LABELS,
@@ -167,7 +167,7 @@ function comboEditor({ combo, onChange, disabled = false, disabledText = '' }) {
     return wrap;
   }
 
-  const media = mediaPresetName(combo);
+  const media = mediaInfo(combo);
   const chips = el('div', { class: 'chips' },
     combo.length
       ? combo.map((code, idx) => el('span', { class: 'chip' },
@@ -177,7 +177,12 @@ function comboEditor({ combo, onChange, disabled = false, disabledText = '' }) {
           onclick: () => onChange(combo.filter((_, j) => j !== idx)),
         }, '×')))
       : el('span', { class: 'muted' }, 'Sin asignar'));
-  if (media) chips.append(el('span', { class: 'badge', title: 'Necesita el script Media.ahk en el PC' }, `♪ ${media}`));
+  if (media?.legacy) {
+    chips.append(el('span', {
+      class: 'badge',
+      title: 'Atajo antiguo: solo funciona con el script Media.ahk. Elige la acción en «♪ Multimedia…» para usar la tecla multimedia real.',
+    }, `♪ ${media.name} (Media.ahk)`));
+  }
 
   const record = el('button', { class: 'btn primary' }, '⌨ Grabar desde teclado');
   record.onclick = () => {

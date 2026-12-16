@@ -22,6 +22,11 @@ test('etiquetas legibles', () => {
   assert.equal(comboLabel([59], 'es'), 'ñ');
   assert.equal(comboLabel([59], 'us'), ';');
   assert.equal(comboLabel(MEDIA_PRESETS[5].combo), 'Subir volumen');
+  assert.deepEqual(MEDIA_PRESETS[5].combo, [19]);
+  assert.equal(comboLabel([14]), 'Reproducir / Pausa');
+  assert.equal(comboLabel([25]), 'Navegador: Detener');
+  // atajo antiguo Ctrl+Shift+F6 (Media.ahk) se sigue reconociendo
+  assert.equal(comboLabel([128, 129, 199]), 'Subir volumen (Media.ahk)');
   assert.equal(comboLabel([]), 'Sin asignar');
 });
 

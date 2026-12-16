@@ -3,6 +3,7 @@
 //  - 128..135  modificadores
 //  - 176..218  teclas especiales y F1..F12
 //  - 32..126   caracteres ASCII (Keyboard.h los traduce a la tecla de un teclado US)
+//  - 14..25    acciones multimedia (firmware v2, ver MEDIA_PRESETS)
 //
 // Solo ofrecemos caracteres "sin Shift" (letras minúsculas, dígitos y la puntuación
 // que en un teclado US se escribe sin Shift). Para un símbolo con Shift se combina
@@ -93,6 +94,7 @@ export const isModifier = (code) => MODIFIER_CODES.has(code);
 /** Etiqueta legible para un código. Devuelve null si el código no es conocido. */
 export function labelFor(code, layout = 'es') {
   if (code === NONE) return null;
+  if (isMediaCode(code)) return `♪ ${MEDIA_PRESETS[code - 14].name}`;
   for (const g of keyGroups(layout)) {
     const k = g.keys.find((k) => k.code === code);
     if (k) return k.label;
@@ -103,28 +105,44 @@ export function labelFor(code, layout = 'es') {
   return null;
 }
 
-// Atajos multimedia. El firmware no envía teclas multimedia reales: el script
-// Media.ahk (AutoHotkey) en el PC traduce Ctrl+Shift+F1..F12 a la acción.
+// Acciones multimedia (firmware v2). Los códigos 14..25 están reservados: el firmware
+// (pressCmd en keypad.h) los envía como teclas multimedia reales (HID Consumer Control),
+// sin necesidad de ningún script en el PC.
 export const MEDIA_PRESETS = [
-  { name: 'Reproducir / Pausa', fn: 1 },
-  { name: 'Detener', fn: 2 },
-  { name: 'Pista anterior', fn: 3 },
-  { name: 'Pista siguiente', fn: 4 },
-  { name: 'Silenciar', fn: 5 },
-  { name: 'Subir volumen', fn: 6 },
-  { name: 'Bajar volumen', fn: 7 },
-  { name: 'Navegador: Inicio', fn: 8 },
-  { name: 'Navegador: Buscar', fn: 9 },
-  { name: 'Navegador: Favoritos', fn: 10 },
-  { name: 'Navegador: Recargar', fn: 11 },
-  { name: 'Navegador: Detener', fn: 12 },
-].map((p) => ({ name: p.name, combo: [128, 129, 193 + p.fn] }));
+  'Reproducir / Pausa',
+  'Detener',
+  'Pista anterior',
+  'Pista siguiente',
+  'Silenciar',
+  'Subir volumen',
+  'Bajar volumen',
+  'Navegador: Inicio',
+  'Navegador: Buscar',
+  'Navegador: Favoritos',
+  'Navegador: Recargar',
+  'Navegador: Detener',
+].map((name, i) => ({ name, code: 14 + i, combo: [14 + i] }));
 
-/** Si un combo coincide con un atajo multimedia, devuelve su nombre. */
+export const isMediaCode = (code) => code >= 14 && code <= 25;
+
+// Firmware antiguo: Ctrl+Shift+F1..F12, que el script Media.ahk traducía a la acción.
+// Se siguen reconociendo para mostrar bien los perfiles hechos antes.
+const LEGACY_MEDIA = MEDIA_PRESETS.map((p, i) => ({ name: p.name, combo: [128, 129, 194 + i] }));
+
+const sameCombo = (a, b) => a.length === b.length && [...a].sort((x, y) => x - y).join(',') === [...b].sort((x, y) => x - y).join(',');
+
+/** Si el combo es una acción multimedia devuelve { name, legacy }, si no null. */
+export function mediaInfo(combo) {
+  if (combo.length === 1 && isMediaCode(combo[0])) return { name: MEDIA_PRESETS[combo[0] - 14].name, legacy: false };
+  const old = LEGACY_MEDIA.find((p) => sameCombo(p.combo, combo));
+  return old ? { name: old.name, legacy: true } : null;
+}
+
+/** Nombre de la acción multimedia del combo (con aviso si es el sistema antiguo). */
 export function mediaPresetName(combo) {
-  const key = [...combo].sort((a, b) => a - b).join(',');
-  const hit = MEDIA_PRESETS.find((p) => [...p.combo].sort((a, b) => a - b).join(',') === key);
-  return hit ? hit.name : null;
+  const m = mediaInfo(combo);
+  if (!m) return null;
+  return m.legacy ? `${m.name} (Media.ahk)` : m.name;
 }
 
 /** Texto legible para un combo, p. ej. [128, 99] -> "Ctrl + C". */
