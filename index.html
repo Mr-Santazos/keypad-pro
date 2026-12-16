@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Keypad Pro · Configurador</title>
+  <link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>Keypad Pro</h1>
+    <nav id="profile-tabs" class="tabs" aria-label="Perfiles"></nav>
+    <div class="spacer"></div>
+    <label class="field inline">
+      <span>Teclado del PC</span>
+      <select id="layout-select"></select>
+    </label>
+  </header>
+
+  <main class="layout">
+    <section class="device-area">
+      <div class="profile-bar">
+        <label class="field inline grow">
+          <span>Nombre</span>
+          <input id="profile-name" maxlength="19" autocomplete="off" spellcheck="false">
+        </label>
+        <button id="btn-import" class="btn">Importar JSON</button>
+        <button id="btn-export" class="btn">Exportar JSON</button>
+        <button id="btn-reset" class="btn danger">Vaciar perfil</button>
+        <input id="file-input" type="file" accept=".json,application/json" hidden>
+      </div>
+      <p id="profile-errors" class="errors" role="alert"></p>
+
+      <div id="device" class="device" aria-label="Keypad"></div>
+      <p class="hint">Haz clic en una tecla o en un encoder para editarlo.</p>
+    </section>
+
+    <aside class="editor-area">
+      <div id="editor" class="editor"></div>
+    </aside>
+  </main>
+
+  <section id="serial-panel" class="serial-panel"></section>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>

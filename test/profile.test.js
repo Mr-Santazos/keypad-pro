@@ -70,3 +70,57 @@ test('validación', () => {
   p.keys[0].combo = [128, 129, 130, 131, 97];
   assert.equal(validateProfile(p).length, 1);
 });
+
+test('captura desde el teclado del PC', async () => {
+  const { codeFromKeyboardEvent } = await import('../src/keycodes.js');
+  assert.equal(codeFromKeyboardEvent('ControlLeft'), 128);
+  assert.equal(codeFromKeyboardEvent('KeyC'), 99);
+  assert.equal(codeFromKeyboardEvent('F12'), 205);
+  assert.equal(codeFromKeyboardEvent('Semicolon'), 59);
+  assert.equal(codeFromKeyboardEvent('IntlBackslash'), null);
+});
+
+test('respuestas del keypad', async () => {
+  const { classifyLine, estimateMs } = await import('../src/serial.js');
+  assert.equal(classifyLine('@\r').type, 'ready');
+  assert.deepEqual(classifyLine('Datos guardados en profile3.json'), { type: 'saved', file: 'profile3.json' });
+  assert.equal(classifyLine('deserializeJson() failed: IncompleteInput').type, 'error');
+  assert.equal(classifyLine('Error al abrir mouse.json para escritura').type, 'error');
+  assert.equal(classifyLine('Listo').type, 'log');
+  assert.equal(estimateMs('x'.repeat(100)), 1000);
+});
+
+test('envío por puerto serie con un keypad simulado', async () => {
+  const { KeypadSerial } = await import('../src/serial.js');
+  const { serializeForDevice, emptyProfile } = await import('../src/profile.js');
+  let push;
+  let received = '';
+  const port = {
+    readable: new ReadableStream({ start: (c) => { push = (t) => c.enqueue(new TextEncoder().encode(t)); } }),
+    writable: new WritableStream({
+      write: (chunk) => {
+        received += new TextDecoder().decode(chunk);
+        const n = JSON.parse(received).number;
+        setTimeout(() => push(`#\r\nDatos guardados en profile${n}.json\r\n`), 5);
+      },
+    }),
+    open: async () => {},
+    close: async () => {},
+  };
+  const serialApi = new EventTarget();
+  serialApi.requestPort = async () => port;
+  Object.defineProperty(globalThis.navigator, 'serial', { value: serialApi, configurable: true });
+
+  const k = new KeypadSerial();
+  let ready = false;
+  k.addEventListener('ready', () => { ready = true; });
+  await k.connect();
+  push('@\r\n');
+  await new Promise((r) => setTimeout(r, 10));
+  assert.ok(ready);
+  const file = await k.sendProfile(serializeForDevice(emptyProfile(3, 'X')));
+  assert.equal(file, 'profile3.json');
+  assert.equal(JSON.parse(received).number, 3);
+  await k.disconnect();
+  assert.equal(k.connected, false);
+});

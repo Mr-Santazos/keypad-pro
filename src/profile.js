@@ -137,3 +137,13 @@ export function validateProfile(p) {
   });
   return errors;
 }
+
+// En el perfil Ratón el firmware ignora los comandos: cada tecla tiene una función fija
+// (keypad.h, mouseMode) y los encoders no envían nada. Solo se usan los colores.
+export const MOUSE_PROFILE = 5;
+export const MOUSE_KEY_LABELS = [
+  'Clic izq.', 'Rueda ↑', 'Clic dcho.',
+  'Clic central', 'Rueda ↓', 'Clic central',
+  '', 'Mover ↑', '',
+  'Mover ←', 'Mover ↓', 'Mover →',
+];

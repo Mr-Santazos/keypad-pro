@@ -135,3 +135,24 @@ export function comboLabel(combo, layout = 'es') {
   const ordered = [...combo].sort((a, b) => (isModifier(b) - isModifier(a)) || 0);
   return ordered.map((c) => labelFor(c, layout) ?? `#${c}`).join(' + ');
 }
+
+// KeyboardEvent.code (posición física, independiente de la distribución) -> código Arduino.
+// Como Keyboard.h también trabaja por posición, "pulsar la tecla en tu teclado" da
+// exactamente la misma tecla que enviará el keypad.
+const EVENT_CODE_MAP = {
+  ControlLeft: 128, ShiftLeft: 129, AltLeft: 130, MetaLeft: 131,
+  ControlRight: 132, ShiftRight: 133, AltRight: 134, MetaRight: 135,
+  Enter: 176, NumpadEnter: 176, Escape: 177, Backspace: 178, Tab: 179, Space: 32,
+  CapsLock: 193, Insert: 209, Delete: 212, Home: 210, End: 213, PageUp: 211, PageDown: 214,
+  ArrowUp: 218, ArrowDown: 217, ArrowLeft: 216, ArrowRight: 215,
+  Backquote: 96, Minus: 45, Equal: 61, BracketLeft: 91, BracketRight: 93, Backslash: 92,
+  Semicolon: 59, Quote: 39, Comma: 44, Period: 46, Slash: 47,
+};
+for (let i = 0; i < 26; i++) EVENT_CODE_MAP[`Key${String.fromCharCode(65 + i)}`] = 97 + i;
+for (let i = 0; i < 10; i++) EVENT_CODE_MAP[`Digit${i}`] = 48 + i;
+for (let i = 1; i <= 12; i++) EVENT_CODE_MAP[`F${i}`] = 193 + i;
+
+/** Código Arduino para un KeyboardEvent.code, o null si el firmware no puede enviarla. */
+export function codeFromKeyboardEvent(eventCode) {
+  return EVENT_CODE_MAP[eventCode] ?? null;
+}

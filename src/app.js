@@ -1,0 +1,346 @@
+import {
+  keyGroups, comboLabel, LAYOUTS, MEDIA_PRESETS, codeFromKeyboardEvent, labelFor, mediaPresetName,
+} from './keycodes.js';
+import {
+  PROFILE_SLOTS, MAX_COMBO, NAME_MAX, MOUSE_PROFILE, MOUSE_KEY_LABELS,
+  emptyProfile, fromFirmwareJson, toFirmwareJson, validateProfile,
+} from './profile.js';
+import { loadState, saveState } from './store.js';
+import { initSerialPanel } from './serial-panel.js';
+
+const $ = (sel) => document.querySelector(sel);
+const el = (tag, attrs = {}, ...children) => {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') node.className = v;
+    else if (k === 'dataset') Object.assign(node.dataset, v);
+    else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+    else if (v === true) node.setAttribute(k, '');
+    else if (v !== false && v != null) node.setAttribute(k, v);
+  }
+  for (const c of children.flat()) if (c != null) node.append(c);
+  return node;
+};
+
+const state = loadState();
+let selection = { type: 'key', index: 0 };
+let stopRecording = null;
+
+const profile = () => state.profiles[state.current];
+const isMouse = () => state.current === MOUSE_PROFILE;
+
+function commit({ editor = true } = {}) {
+  saveState(state);
+  renderDevice();
+  renderErrors();
+  if (editor) renderEditor();
+}
+
+// ---------- utilidades de color ----------
+const toHex = (rgb) => '#' + rgb.map((v) => v.toString(16).padStart(2, '0')).join('');
+const fromHex = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const glow = (rgb) => (rgb.some((v) => v > 0) ? `rgb(${rgb.join(',')})` : 'transparent');
+
+// ---------- cabecera ----------
+function renderTabs() {
+  const nav = $('#profile-tabs');
+  nav.replaceChildren(
+    ...PROFILE_SLOTS.map((s) =>
+      el('button', {
+        class: 'tab' + (s.number === state.current ? ' active' : ''),
+        'aria-pressed': String(s.number === state.current),
+        title: state.profiles[s.number].name,
+        onclick: () => {
+          stopRecording?.();
+          state.current = s.number;
+          selection = { type: 'key', index: 0 };
+          saveState(state);
+          renderAll();
+        },
+      }, s.label)),
+  );
+}
+
+function renderLayoutSelect() {
+  const sel = $('#layout-select');
+  sel.replaceChildren(...Object.entries(LAYOUTS).map(([id, name]) => el('option', { value: id, selected: id === state.layout }, name)));
+  sel.onchange = () => {
+    state.layout = sel.value;
+    commit();
+  };
+}
+
+function renderProfileBar() {
+  const input = $('#profile-name');
+  input.value = profile().name;
+  input.maxLength = NAME_MAX;
+  input.oninput = () => {
+    profile().name = input.value;
+    commit({ editor: false });
+    renderTabs();
+  };
+}
+
+function renderErrors() {
+  const errors = validateProfile(profile());
+  $('#profile-errors').textContent = errors.join(' ');
+}
+
+// ---------- dispositivo ----------
+function keyFace(i) {
+  const k = profile().keys[i];
+  if (isMouse()) return MOUSE_KEY_LABELS[i] || '—';
+  return k.combo.length ? comboLabel(k.combo, state.layout) : '';
+}
+
+function renderDevice() {
+  const p = profile();
+  const device = $('#device');
+  const select = (type, index) => () => {
+    stopRecording?.();
+    selection = { type, index };
+    renderDevice();
+    renderEditor();
+  };
+  const isSel = (type, index) => selection.type === type && selection.index === index;
+
+  const keys = p.keys.map((k, i) =>
+    el('button', {
+      class: 'key' + (isSel('key', i) ? ' selected' : '') + (k.combo.length || isMouse() ? '' : ' empty'),
+      style: `--led:${glow(k.color)}`,
+      'aria-label': `Tecla ${i + 1}: ${keyFace(i) || 'sin asignar'}`,
+      onclick: select('key', i),
+    },
+    el('span', { class: 'key-num' }, String(i + 1)),
+    el('span', { class: 'key-label' }, keyFace(i))));
+
+  const encoder = (i) => {
+    const e = p.encoders[i];
+    const lbl = (combo) => (isMouse() ? '—' : combo.length ? comboLabel(combo, state.layout) : '—');
+    const ring = e.colors.map((c, j) => el('span', { class: `enc-led enc-led-${j}`, style: `--led:${glow(c)}` }));
+    return el('button', {
+      class: `encoder enc-${i}` + (isSel('encoder', i) ? ' selected' : ''),
+      'aria-label': `Encoder ${i + 1}`,
+      onclick: select('encoder', i),
+    },
+    ...ring,
+    el('span', { class: 'knob' },
+      el('span', { class: 'enc-line' }, el('b', {}, '↺ '), lbl(e.counterclockwise)),
+      el('span', { class: 'enc-line' }, el('b', {}, '↻ '), lbl(e.clockwise)),
+      el('span', { class: 'enc-line' }, el('b', {}, '⏺ '), i === 0 ? 'Menú' : lbl(e.press))));
+  };
+
+  device.replaceChildren(
+    el('div', { class: 'oled' }, el('span', {}, p.name || ' ')),
+    el('div', { class: 'mcu' }, el('span', {}, 'RP2040')),
+    el('div', { class: 'keys' }, keys),
+    encoder(0),
+    encoder(1),
+  );
+}
+
+// ---------- editor ----------
+function comboEditor({ combo, onChange, disabled = false, disabledText = '' }) {
+  const wrap = el('div', { class: 'combo-editor' + (disabled ? ' disabled' : '') });
+  if (disabled) {
+    wrap.append(el('p', { class: 'muted' }, disabledText));
+    return wrap;
+  }
+
+  const media = mediaPresetName(combo);
+  const chips = el('div', { class: 'chips' },
+    combo.length
+      ? combo.map((code, idx) => el('span', { class: 'chip' },
+        labelFor(code, state.layout) ?? `#${code}`,
+        el('button', {
+          class: 'chip-x', title: 'Quitar', 'aria-label': 'Quitar',
+          onclick: () => onChange(combo.filter((_, j) => j !== idx)),
+        }, '×')))
+      : el('span', { class: 'muted' }, 'Sin asignar'));
+  if (media) chips.append(el('span', { class: 'badge', title: 'Necesita el script Media.ahk en el PC' }, `♪ ${media}`));
+
+  const record = el('button', { class: 'btn primary' }, '⌨ Grabar desde teclado');
+  record.onclick = () => {
+    if (stopRecording) return stopRecording();
+    startRecording(record, onChange);
+  };
+
+  const addSelect = el('select', { disabled: combo.length >= MAX_COMBO },
+    el('option', { value: '' }, combo.length >= MAX_COMBO ? `Máximo ${MAX_COMBO} teclas` : '+ Añadir tecla…'),
+    keyGroups(state.layout).map((g) => el('optgroup', { label: g.name },
+      g.keys.map((k) => el('option', { value: k.code, disabled: combo.includes(k.code) }, k.label)))));
+  addSelect.onchange = () => {
+    const code = Number(addSelect.value);
+    if (code) onChange([...combo, code]);
+  };
+
+  const mediaSelect = el('select', {},
+    el('option', { value: '' }, '♪ Multimedia…'),
+    MEDIA_PRESETS.map((p, i) => el('option', { value: i }, p.name)));
+  mediaSelect.onchange = () => {
+    if (mediaSelect.value !== '') onChange([...MEDIA_PRESETS[Number(mediaSelect.value)].combo]);
+  };
+
+  const clear = el('button', { class: 'btn', disabled: !combo.length, onclick: () => onChange([]) }, 'Borrar');
+
+  wrap.append(chips, el('div', { class: 'row' }, record, addSelect, mediaSelect, clear));
+  return wrap;
+}
+
+function startRecording(button, onChange) {
+  const pressed = new Set();
+  const order = [];
+  button.textContent = 'Pulsa la combinación… (clic para cancelar)';
+  button.classList.add('recording');
+
+  const down = (ev) => {
+    ev.preventDefault();
+    ev.stopPropagation();
+    const code = codeFromKeyboardEvent(ev.code);
+    if (code == null) return;
+    pressed.add(ev.code);
+    if (!order.includes(code) && order.length < MAX_COMBO) order.push(code);
+  };
+  const up = (ev) => {
+    ev.preventDefault();
+    pressed.delete(ev.code);
+    if (pressed.size === 0 && order.length) {
+      cleanup();
+      onChange(order);
+    }
+  };
+  const cleanup = () => {
+    window.removeEventListener('keydown', down, true);
+    window.removeEventListener('keyup', up, true);
+    stopRecording = null;
+    button.textContent = '⌨ Grabar desde teclado';
+    button.classList.remove('recording');
+  };
+  window.addEventListener('keydown', down, true);
+  window.addEventListener('keyup', up, true);
+  stopRecording = cleanup;
+}
+
+function colorField(label, rgb, onChange) {
+  const input = el('input', { type: 'color', value: toHex(rgb) });
+  input.oninput = () => onChange(fromHex(input.value));
+  return el('label', { class: 'field color' }, el('span', {}, label), input);
+}
+
+function renderEditor() {
+  const p = profile();
+  const editor = $('#editor');
+  const section = (title, ...body) => el('section', { class: 'ed-section' }, el('h3', {}, title), ...body);
+
+  if (selection.type === 'key') {
+    const i = selection.index;
+    const k = p.keys[i];
+    editor.replaceChildren(
+      el('h2', {}, `Tecla ${i + 1}`),
+      isMouse()
+        ? section('Función', el('p', {}, MOUSE_KEY_LABELS[i] || 'Sin función en modo ratón'),
+          el('p', { class: 'muted' }, 'En el perfil Ratón las teclas tienen funciones fijas del firmware. Solo se puede cambiar el color.'))
+        : section('Combinación',
+          el('p', { class: 'muted' }, 'Hasta 4 teclas que se pulsan a la vez. Algunos atajos (Ctrl+W, Win…) los captura el sistema: añádelos con el selector.'),
+          comboEditor({ combo: k.combo, onChange: (c) => { k.combo = c; commit(); } })),
+      section('Color del LED',
+        colorField('Color', k.color, (c) => { k.color = c; commit({ editor: false }); })),
+      section('Copiar',
+        el('div', { class: 'row' },
+          (() => {
+            const copy = el('select', {},
+              el('option', { value: '' }, 'Copiar a la tecla…'),
+              p.keys.map((_, j) => (j === i ? null : el('option', { value: j }, `Tecla ${j + 1}`))));
+            copy.onchange = () => {
+              if (copy.value === '') return;
+              p.keys[Number(copy.value)] = { combo: [...k.combo], color: [...k.color] };
+              commit();
+            };
+            return copy;
+          })(),
+          el('button', {
+            class: 'btn',
+            onclick: () => { p.keys.forEach((o) => { o.color = [...k.color]; }); commit(); },
+          }, 'Usar este color en todas'))),
+    );
+    return;
+  }
+
+  const i = selection.index;
+  const e = p.encoders[i];
+  const set = (field) => (c) => { e[field] = c; commit(); };
+  editor.replaceChildren(
+    el('h2', {}, `Encoder ${i + 1} (${i === 0 ? 'izquierdo' : 'derecho'})`),
+    ...(isMouse()
+      ? [el('p', { class: 'muted' }, 'En modo ratón los encoders no envían combinaciones (el derecho ajusta la velocidad). Solo se usan los colores.')]
+      : [
+        section('Girar a la izquierda ↺', comboEditor({ combo: e.counterclockwise, onChange: set('counterclockwise') })),
+        section('Girar a la derecha ↻', comboEditor({ combo: e.clockwise, onChange: set('clockwise') })),
+        section('Pulsar ⏺', comboEditor({
+          combo: e.press,
+          onChange: set('press'),
+          disabled: i === 0,
+          disabledText: 'Al pulsar el encoder izquierdo se abre el menú del keypad, así que el firmware no envía ninguna combinación.',
+        })),
+      ]),
+    section('LEDs del encoder',
+      el('div', { class: 'row wrap' }, e.colors.map((c, j) => colorField(`LED ${j + 1}`, c, (nc) => { e.colors[j] = nc; commit({ editor: false }); }))),
+      el('button', {
+        class: 'btn',
+        onclick: () => { e.colors = e.colors.map(() => [...e.colors[0]]); commit(); },
+      }, 'Usar el LED 1 en los 4')),
+  );
+}
+
+// ---------- importar / exportar ----------
+function setupFileActions() {
+  const fileInput = $('#file-input');
+  $('#btn-import').onclick = () => fileInput.click();
+  fileInput.onchange = async () => {
+    const file = fileInput.files[0];
+    fileInput.value = '';
+    if (!file) return;
+    try {
+      const json = JSON.parse(await file.text());
+      if (!Array.isArray(json.key) || !Array.isArray(json.encoder)) throw new Error('No parece un perfil del keypad (faltan "key" o "encoder").');
+      const imported = fromFirmwareJson(json);
+      imported.number = state.current; // se importa en la pestaña abierta
+      state.profiles[state.current] = imported;
+      renderAll();
+      saveState(state);
+    } catch (err) {
+      alert(`No se pudo importar: ${err.message}`);
+    }
+  };
+
+  $('#btn-export').onclick = () => {
+    const p = profile();
+    const blob = new Blob([JSON.stringify(toFirmwareJson(p), null, 2)], { type: 'application/json' });
+    const a = el('a', { href: URL.createObjectURL(blob), download: p.number === MOUSE_PROFILE ? 'mouse.json' : `profile${p.number}.json` });
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+
+  $('#btn-reset').onclick = () => {
+    if (!confirm(`¿Vaciar "${profile().name}"? Se borran todas sus combinaciones y colores.`)) return;
+    state.profiles[state.current] = emptyProfile(state.current, profile().name);
+    renderAll();
+    saveState(state);
+  };
+}
+
+function renderAll() {
+  renderTabs();
+  renderLayoutSelect();
+  renderProfileBar();
+  renderDevice();
+  renderEditor();
+  renderErrors();
+}
+
+setupFileActions();
+renderAll();
+initSerialPanel($('#serial-panel'), {
+  getProfile: profile,
+  getAllProfiles: () => PROFILE_SLOTS.map((s) => state.profiles[s.number]),
+});
