@@ -1,0 +1,9 @@
+{
+  "name": "keypad-pro",
+  "private": true,
+  "type": "module",
+  "description": "Configurador web del Keypad Pro (RP2040) por Web Serial",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}
