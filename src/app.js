@@ -3,9 +3,9 @@ import {
 } from './keycodes.js';
 import {
   PROFILE_SLOTS, MAX_COMBO, NAME_MAX, MOUSE_PROFILE, MOUSE_KEY_LABELS,
-  emptyProfile, fromFirmwareJson, toFirmwareJson, validateProfile,
+  emptyProfile, fromFirmwareJson, toFirmwareJson, validateProfile, isProtected,
 } from './profile.js';
-import { loadState, saveState } from './store.js';
+import { loadState, saveState, defaultProfile } from './store.js';
 import { initSerialPanel } from './serial-panel.js';
 
 const $ = (sel) => document.querySelector(sel);
@@ -49,7 +49,7 @@ function renderTabs() {
       el('button', {
         class: 'tab' + (s.number === state.current ? ' active' : ''),
         'aria-pressed': String(s.number === state.current),
-        title: state.profiles[s.number].name,
+        title: s.label + (isProtected(s.number) ? ' (protegido)' : ''),
         onclick: () => {
           stopRecording?.();
           state.current = s.number;
@@ -57,7 +57,7 @@ function renderTabs() {
           saveState(state);
           renderAll();
         },
-      }, s.label)),
+      }, (state.profiles[s.number].name.trim() || s.label) + (isProtected(s.number) ? ' 🔒' : ''))),
   );
 }
 
@@ -72,8 +72,16 @@ function renderLayoutSelect() {
 
 function renderProfileBar() {
   const input = $('#profile-name');
+  const locked = isProtected(state.current);
   input.value = profile().name;
   input.maxLength = NAME_MAX;
+  input.readOnly = locked;
+  input.title = locked ? 'Perfil protegido: se puede editar, pero no renombrar, vaciar ni sobrescribir.' : '';
+  const reset = $('#btn-reset');
+  reset.textContent = locked ? 'Restaurar original' : 'Vaciar perfil';
+  $('#btn-import').disabled = locked;
+  $('#btn-import').title = locked ? 'No se puede importar sobre un perfil protegido.' : '';
+  $('#protected-note').hidden = !locked;
   input.oninput = () => {
     profile().name = input.value;
     commit({ editor: false });
@@ -300,6 +308,7 @@ function setupFileActions() {
     const file = fileInput.files[0];
     fileInput.value = '';
     if (!file) return;
+    if (isProtected(state.current)) return;
     try {
       const json = JSON.parse(await file.text());
       if (!Array.isArray(json.key) || !Array.isArray(json.encoder)) throw new Error('No parece un perfil del keypad (faltan "key" o "encoder").');
@@ -322,6 +331,13 @@ function setupFileActions() {
   };
 
   $('#btn-reset').onclick = () => {
+    if (isProtected(state.current)) {
+      if (!confirm(`¿Restaurar "${profile().name}" a la versión original del firmware? Se perderán los cambios hechos aquí.`)) return;
+      state.profiles[state.current] = defaultProfile(state.current);
+      renderAll();
+      saveState(state);
+      return;
+    }
     if (!confirm(`¿Vaciar "${profile().name}"? Se borran todas sus combinaciones y colores.`)) return;
     state.profiles[state.current] = emptyProfile(state.current, profile().name);
     renderAll();

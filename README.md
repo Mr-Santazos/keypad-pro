@@ -14,6 +14,11 @@ desde el navegador (Web Serial).
 3. Pulsa **Conectar**, elige el puerto del keypad y en el keypad entra en
    **Menú → Update**. Después pulsa **Enviar perfil** (unos 20-25 s por perfil).
 
+La web arranca con los perfiles del firmware (`profiles/`). El perfil **Altium**
+(Perfil 2, `profile1.json`) está protegido: se puede editar, pero no renombrar,
+vaciar ni sobrescribir al importar, y «Restaurar original» lo devuelve a la versión
+del firmware.
+
 Los perfiles se guardan en el navegador y se pueden exportar o importar como
 `profileN.json` / `mouse.json`, con el mismo formato que la carpeta `data/` del firmware.
 

@@ -132,7 +132,8 @@ export function comboLabel(combo, layout = 'es') {
   if (!combo.length) return 'Sin asignar';
   const media = mediaPresetName(combo);
   if (media) return media;
-  const ordered = [...combo].sort((a, b) => (isModifier(b) - isModifier(a)) || 0);
+  // Modificadores primero y en orden fijo (Ctrl, Shift, Alt, Win), luego el resto tal cual.
+  const ordered = [...combo.filter(isModifier).sort((a, b) => a - b), ...combo.filter((c) => !isModifier(c))];
   return ordered.map((c) => labelFor(c, layout) ?? `#${c}`).join(' + ');
 }
 

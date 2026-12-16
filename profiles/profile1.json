@@ -1,0 +1,140 @@
+{
+  "number": 1,
+  "name": "Altium",
+  "key": [
+    {
+      "comment": 0,
+      "pressed": false,
+      "cmd_enabled": [true, true, true, false],
+      "cmds": [129, 128, 104, 0],
+      "press_key": false,
+      "color": [255, 0, 90]
+    },
+    {
+      "comment": 1,
+      "pressed": false,
+      "cmd_enabled": [true, true, true, false],
+      "cmds": [129, 128, 116, 0],
+      "press_key": false,
+      "color": [0, 255, 255]
+    },
+    {
+      "comment": 2,
+      "pressed": false,
+      "cmd_enabled": [true, true, true, false],
+      "cmds": [129, 128, 118, 0],
+      "press_key": false,
+      "color": [255, 0, 90]
+    },
+    {
+      "comment": 3,
+      "pressed": false,
+      "cmd_enabled": [true, true, true, false],
+      "cmds": [129, 128, 108, 0],
+      "press_key": false,
+      "color": [0, 255, 255]
+    },
+    {
+      "comment": 4,
+      "pressed": false,
+      "cmd_enabled": [true, true, true, false],
+      "cmds": [129, 128, 98, 0],
+      "press_key": false,
+      "color": [0, 255, 255]
+    },
+    {
+      "comment": 5,
+      "pressed": false,
+      "cmd_enabled": [true, true, true, false],
+      "cmds": [129, 128, 114, 0],
+      "press_key": false,
+      "color": [0, 255, 255]
+    },
+    {
+      "comment": 6,
+      "pressed": false,
+      "cmd_enabled": [true, true, false, false],
+      "cmds": [128, 119, 0, 0],
+      "press_key": false,
+      "color": [0, 255, 0]
+    },
+    {
+      "comment": 7,
+      "pressed": false,
+      "cmd_enabled": [true, true, false, false],
+      "cmds": [128, 102, 0, 0],
+      "press_key": false,
+      "color": [255, 50, 0]
+    },
+    {
+      "comment": 8,
+      "pressed": false,
+      "cmd_enabled": [true, true, false, false],
+      "cmds": [116, 118, 0, 0],
+      "press_key": false,
+      "color": [0, 255, 50]
+    },
+    {
+      "comment": 9,
+      "pressed": false,
+      "cmd_enabled": [true, true, false, false],
+      "cmds": [112, 118, 0, 0],
+      "press_key": false,
+      "color": [255, 255, 255]
+    },
+    {
+      "comment": 10,
+      "pressed": false,
+      "cmd_enabled": [true, true, false, false],
+      "cmds": [128, 109, 0, 0],
+      "press_key": false,
+      "color": [255, 0, 255]
+    },
+    {
+      "comment": 11,
+      "pressed": false,
+      "cmd_enabled": [true, true, false, false],
+      "cmds": [129, 99, 0, 0],
+      "press_key": false,
+      "color": [255, 0, 0]
+    }
+  ],
+  "encoder": [
+    {
+      "comment": 0,
+      "numCmd": [false, false, false],
+      "pressed": false,
+      "press_key": false,
+      "switch_cmd_enabled": [false, false, false, false],
+      "switch_cmds": [0, 0, 0, 0],
+      "clockwise_cmd_enabled": [true, true, false, false],
+      "clockwise_cmds": [128, 121, 0, 0],
+      "counterclockwise_cmd_enabled": [true, true, false, false],
+      "counterclockwise_cmds": [128, 122, 0, 0],
+      "color": [
+        [255, 255, 0],
+        [255, 255, 0],
+        [255, 255, 0],
+        [255, 255, 0]
+      ]
+    },
+    {
+      "comment": 1,
+      "numCmd": [false, false, false],
+      "pressed": false,
+      "press_key": false,
+      "switch_cmd_enabled": [false, false, false, false],
+      "switch_cmds": [128, 102, 0, 0],
+      "clockwise_cmd_enabled": [true, false, false, false],
+      "clockwise_cmds": [217, 0, 0, 0],
+      "counterclockwise_cmd_enabled": [true, false, false, false],
+      "counterclockwise_cmds": [218, 0, 0, 0],
+      "color": [
+        [255, 255, 0],
+        [255, 255, 0],
+        [255, 255, 0],
+        [255, 255, 0]
+      ]
+    }
+  ]
+}

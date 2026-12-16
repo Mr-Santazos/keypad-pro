@@ -7,7 +7,7 @@ import {
 } from '../src/profile.js';
 import { comboLabel, MEDIA_PRESETS } from '../src/keycodes.js';
 
-const load = (f) => JSON.parse(readFileSync(new URL(`../examples/${f}`, import.meta.url)));
+const load = (f) => JSON.parse(readFileSync(new URL(`../profiles/${f}`, import.meta.url)));
 
 test('combo <-> slots', () => {
   assert.deepEqual(comboToSlots([128, 99]), { enabled: [true, true, false, false], cmds: [128, 99, 0, 0] });
@@ -123,4 +123,37 @@ test('envío por puerto serie con un keypad simulado', async () => {
   assert.equal(JSON.parse(received).number, 3);
   await k.disconnect();
   assert.equal(k.connected, false);
+});
+
+test('el perfil Altium está protegido', async () => {
+  globalThis.localStorage = (() => { const m = new Map(); return {
+    getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)) }; })();
+  const { loadState, saveState } = await import('../src/store.js');
+  const { isBlank, emptyProfile } = await import('../src/profile.js');
+  const altium = load('profile1.json');
+
+  // Sin nada guardado: los perfiles del firmware, Altium incluido.
+  let st = loadState();
+  assert.equal(st.profiles[1].name, 'Altium');
+  assert.deepEqual(toFirmwareJson(st.profiles[1]).key.map((k) => k.cmds), altium.key.map((k) => k.cmds));
+
+  // Editar se conserva, pero renombrar o vaciar no.
+  st.profiles[1].keys[0].combo = [128, 97];
+  st.profiles[1].name = 'Otro';
+  saveState(st);
+  st = loadState();
+  assert.deepEqual(st.profiles[1].keys[0].combo, [128, 97]);
+  assert.equal(st.profiles[1].name, 'Altium');
+
+  st.profiles[1] = emptyProfile(1, 'Altium');
+  saveState(st);
+  st = loadState();
+  assert.ok(!isBlank(st.profiles[1]));
+  assert.equal(st.profiles[1].name, 'Altium');
+
+  // No se puede enviar vacío ni con otro nombre.
+  assert.ok(validateProfile(emptyProfile(1, 'Altium')).length > 0);
+  const renamed = fromFirmwareJson(altium); renamed.name = 'X';
+  assert.ok(validateProfile(renamed).length > 0);
+  assert.deepEqual(validateProfile(fromFirmwareJson(altium)), []);
 });

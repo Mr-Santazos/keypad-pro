@@ -122,6 +122,8 @@ export function validateProfile(p) {
   const errors = [];
   if (!PROFILE_SLOTS.some((s) => s.number === p.number)) errors.push(`Número de perfil no válido: ${p.number}`);
   if (!p.name || !p.name.trim()) errors.push('El perfil necesita un nombre.');
+  if (isProtected(p.number) && p.name !== PROTECTED_PROFILES[p.number]) errors.push(`Este perfil debe llamarse "${PROTECTED_PROFILES[p.number]}".`);
+  if (isProtected(p.number) && isBlank(p)) errors.push('Este perfil está protegido y no se puede enviar vacío.');
   if (p.name && p.name.length > NAME_MAX) errors.push(`El nombre admite como máximo ${NAME_MAX} caracteres.`);
   // eslint-disable-next-line no-control-regex
   if (p.name && /[^\x20-\x7E]/.test(p.name)) errors.push('El nombre solo puede llevar caracteres sin tildes ni ñ (el firmware guarda el nombre en 20 bytes y la pantalla usa una fuente ASCII).');
@@ -147,3 +149,13 @@ export const MOUSE_KEY_LABELS = [
   '', 'Mover ↑', '',
   'Mover ←', 'Mover ↓', 'Mover →',
 ];
+
+// Perfiles que no se pueden vaciar, sobrescribir al importar ni renombrar.
+// Se pueden editar, y siempre se puede volver al original (src/defaults.js).
+export const PROTECTED_PROFILES = { 1: 'Altium' };
+export const isProtected = (number) => Object.hasOwn(PROTECTED_PROFILES, number);
+
+/** true si el perfil no tiene ninguna combinación asignada. */
+export const isBlank = (p) =>
+  p.keys.every((k) => !k.combo.length) &&
+  p.encoders.every((e) => !e.press.length && !e.clockwise.length && !e.counterclockwise.length);

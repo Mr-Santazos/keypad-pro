@@ -188,3 +188,8 @@ h3 { font-size: 13px; margin: 0 0 8px; text-transform: uppercase; letter-spacing
 }
 .log-out { color: #8fd3ff; }
 .log-error { color: var(--err); }
+.protected-note {
+  margin: 10px 0 0; padding: 8px 12px; border-radius: 8px; font-size: 13px;
+  background: rgba(255, 210, 122, .08); border: 1px solid rgba(255, 210, 122, .35); color: #ffd27a;
+}
+input[readonly] { opacity: .75; cursor: not-allowed; }

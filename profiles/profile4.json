@@ -1,0 +1,140 @@
+{
+  "number": 4,
+  "name": "Supermarket",
+  "key": [
+    {
+      "comment": 0,
+      "pressed": false,
+      "cmd_enabled": [true, false, false, false],
+      "cmds": [55, 0, 0, 0],
+      "press_key": false,
+      "color": [0, 255, 255]
+    },
+    {
+      "comment": 1,
+      "pressed": false,
+      "cmd_enabled": [true, false, false, false],
+      "cmds": [56, 0, 0, 0],
+      "press_key": false,
+      "color": [0, 255, 255]
+    },
+    {
+      "comment": 2,
+      "pressed": false,
+      "cmd_enabled": [true, false, false, false],
+      "cmds": [57, 0, 0, 0],
+      "press_key": false,
+      "color": [0, 255, 255]
+    },
+    {
+      "comment": 3,
+      "pressed": false,
+      "cmd_enabled": [true, false, false, false],
+      "cmds": [52, 0, 0, 0],
+      "press_key": false,
+      "color": [0, 255, 255]
+    },
+    {
+      "comment": 4,
+      "pressed": false,
+      "cmd_enabled": [true, false, false, false],
+      "cmds": [53, 0, 0, 0],
+      "press_key": false,
+      "color": [0, 255, 255]
+    },
+    {
+      "comment": 5,
+      "pressed": false,
+      "cmd_enabled": [true, false, false, false],
+      "cmds": [54, 0, 0, 0],
+      "press_key": false,
+      "color": [0, 255, 255]
+    },
+    {
+      "comment": 6,
+      "pressed": false,
+      "cmd_enabled": [true, false, false, false],
+      "cmds": [49, 0, 0, 0],
+      "press_key": false,
+      "color": [0, 255, 255]
+    },
+    {
+      "comment": 7,
+      "pressed": false,
+      "cmd_enabled": [true, false, false, false],
+      "cmds": [50, 0, 0, 0],
+      "press_key": false,
+      "color": [0, 255, 255]
+    },
+    {
+      "comment": 8,
+      "pressed": false,
+      "cmd_enabled": [true, false, false, false],
+      "cmds": [51, 0, 0, 0],
+      "press_key": false,
+      "color": [0, 255, 255]
+    },
+    {
+      "comment": 9,
+      "pressed": false,
+      "cmd_enabled": [true, false, false, false],
+      "cmds": [48, 0, 0, 0],
+      "press_key": false,
+      "color": [0, 255, 255]
+    },
+    {
+      "comment": 10,
+      "pressed": false,
+      "cmd_enabled": [true, false, false, false],
+      "cmds": [46, 0, 0, 0],
+      "press_key": false,
+      "color": [255, 0, 255]
+    },
+    {
+      "comment": 11,
+      "pressed": false,
+      "cmd_enabled": [true, false, false, false],
+      "cmds": [176, 0, 0, 0],
+      "press_key": false,
+      "color": [255, 0, 0]
+    }
+  ],
+  "encoder": [
+    {
+      "comment": 0,
+      "numCmd": [false, false, false],
+      "pressed": false,
+      "press_key": false,
+      "switch_cmd_enabled": [false, false, false, false],
+      "switch_cmds": [0, 0, 0, 0],
+      "clockwise_cmd_enabled": [false, false, false, false],
+      "clockwise_cmds": [0, 0, 0, 0],
+      "counterclockwise_cmd_enabled": [false, false, false, false],
+      "counterclockwise_cmds": [0, 0, 0, 0],
+      "color": [
+        [255, 255, 255],
+        [255, 255, 255],
+        [255, 255, 255],
+        [255, 255, 255]
+      ]
+    },
+    {
+      "comment": 1,
+      "numCmd": [false, false, false],
+      "pressed": false,
+      "press_key": false,
+      "switch_cmd_enabled": [false, false, false, false],
+      "switch_cmds": [0, 0, 0, 0],
+      "clockwise_cmd_enabled": [false, false, false, false],
+      "clockwise_cmds": [0, 0, 0, 0],
+      "counterclockwise_cmd_enabled": [false, false, false, false],
+      "counterclockwise_cmds": [0, 0, 0, 0],
+      "color": [
+        [255, 255, 255],
+        [255, 255, 255],
+        [255, 255, 255],
+        [255, 255, 255]
+      ]
+    }
+  ]
+}
