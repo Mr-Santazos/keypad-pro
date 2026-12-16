@@ -7,6 +7,14 @@ import {
 } from './profile.js';
 import { loadState, saveState, defaultProfile } from './store.js';
 import { initSerialPanel } from './serial-panel.js';
+import { PCB_SVG } from './pcb.js';
+
+const pcb = () => {
+  const box = document.createElement('div');
+  box.className = 'mcu';
+  box.innerHTML = PCB_SVG;
+  return box;
+};
 
 const $ = (sel) => document.querySelector(sel);
 const el = (tag, attrs = {}, ...children) => {
@@ -152,7 +160,7 @@ function renderDevice() {
 
   device.replaceChildren(
     el('div', { class: 'oled' }, el('span', {}, p.name || ' ')),
-    el('div', { class: 'mcu' }, el('span', {}, 'RP2040')),
+    pcb(),
     el('div', { class: 'keys' }, keys),
     encoder(0),
     encoder(1),
